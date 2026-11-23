@@ -1,0 +1,32 @@
+services:
+  ml_private:
+    image: ${PRIVATE_IMAGE:-sion/chiqui-web-private:local}
+    container_name: ${PRIVATE_CONTAINER:-chiqui_private}
+    restart: unless-stopped
+    read_only: true
+    tmpfs:
+      - /var/cache/nginx
+      - /var/run
+      - /tmp
+    security_opt:
+      - no-new-privileges:true
+    volumes:
+      - ${PRIVATE_HTPASSWD:?set PRIVATE_HTPASSWD}:/etc/nginx/.htpasswd:ro
+      - /opt/sion_factory/storage/chiqui/docs:/usr/share/nginx/html/docs:ro
+    networks:
+      - sion_frontend
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1/healthz >/dev/null || exit 1"]
+      interval: 30s
+      timeout: 3s
+      retries: 3
+      start_period: 5s
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+networks:
+  sion_frontend:
+    external: true

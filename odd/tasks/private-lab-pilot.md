@@ -1,0 +1,38 @@
+# Private lab pilot — gated client instance
+
+> **Feature task (ODD)** — created 2026-11-23.
+> **Locator**: `odd/tasks/private-lab-pilot.md`
+> **Branch**: `main`.
+> **Delivery strategy**: work-unit commits.
+> **Test runners**: `npm run test`, `npm run build`, `npm run lint`; private-build bundle check.
+
+## Objective
+
+Add a private, client-gated edition of the Sion Machine Learning lab for corporate/institutional pilots: a static build with a private banner, nginx basic auth, a separate compose service, and a provisioning runbook. The public lab at `chiqui.sion.net.ar` stays unchanged; no deployment is executed without explicit authorization.
+
+## Specs
+
+- **S1 — Edition flag**: `VITE_LAB_EDITION=private` and `VITE_LAB_CLIENT` are read at build time. `deploy/Dockerfile.private` bakes them; the public `Dockerfile` is unchanged.
+- **S2 — Banner**: the private build shows `Edición privada · <client> · Piloto` above the header; the public build shows nothing.
+- **S3 — Auth**: `deploy/nginx.private.conf` enforces HTTP basic auth on all routes except `/healthz`; docs and assets are protected.
+- **S4 — Compose**: `deploy/compose.private.yaml` runs a separate container with the private image, a read-only `.htpasswd` volume, the docs volume and `sion_frontend`.
+- **S5 — Runbook**: `deploy/PRIVATE.md` covers client slug, htpasswd creation, build args, compose, tunnel/DNS, verification, rollback and offboarding.
+- **S6 — Verification**: unit test for `resolveEdition`; `npm run test`, `npm run build`, `npm run lint`; the private bundle contains the banner text and client label; the public build keeps the default edition and the banner is hidden at runtime.
+- **S8 — Noindex**: the private instance sends `X-Robots-Tag: noindex, nofollow` and serves `Disallow: /` in `robots.txt`.
+- **S7 — No deployment** without explicit user authorization.
+
+## Tasks
+
+- [x] T1: Create this feature document.
+- [x] T2: Add edition lib, private banner and test.
+- [x] T3: Add `Dockerfile.private` with build args.
+- [x] T4: Add private nginx, compose and runbook.
+- [x] T5: Add the README section.
+- [x] T6: Run tests/build/lint and verify public/private bundles.
+- [ ] T7: Commit.
+
+## Log
+
+- **L1** (2026-11-23, verbatim): `Lab / aula privada` → `Piloto corporativo/institucional (Recomendado)`.
+- **L2** (2026-11-23): Decision: MVP is a private static instance with basic auth, a separate container and a runbook. No full LMS (auth/payments/progress sync), no deployment.
+- **L3** (2026-11-23): Implemented `edition.ts` + `PrivateBanner` + `vite-env.d.ts`, `Dockerfile.private`, `nginx.private.conf` (basic auth, noindex, `robots.txt` disallow), `compose.private.yaml`, `deploy/PRIVATE.md` and the `web/README.md` section. Verification: 42 tests pass, public build passes, lint has only the 2 pre-existing warnings, private build contains `Edición privada` and `ACME`.

@@ -15,6 +15,7 @@ import { MaterialSection } from './components/MaterialSection'
 import { Header } from './components/Header'
 import { Hero } from './components/Hero'
 import { ProgressPanel } from './components/ProgressPanel'
+import { PrivateBanner } from './components/PrivateBanner'
 import { ShareDialog } from './components/ShareDialog'
 import { DAYS, TOTAL_DAYS } from './data/days'
 import {
@@ -203,6 +204,7 @@ export default function App() {
       >
         Saltar al contenido
       </a>
+      <PrivateBanner />
       <Header completed={completedDays.length} total={TOTAL_DAYS} onShare={openShare} />
 
       <main id="main-content" tabIndex={-1}>

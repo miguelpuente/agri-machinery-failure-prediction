@@ -121,6 +121,21 @@ El `netlify.toml` de la raíz queda como fallback opcional y **no** aplica a SIO
 no está autorizado por este documento: publicar requiere una decisión explícita del
 usuario y la credencial correspondiente.
 
+## Edición privada (piloto)
+
+`deploy/Dockerfile.private` construye una instancia con banner de edición privada y
+basic auth. Build:
+
+```bash
+docker build -f deploy/Dockerfile.private \
+  --build-arg VITE_LAB_CLIENT="ACME" \
+  -t sion/chiqui-web-private:<slug>-<tag> .
+```
+
+El compose, el htpasswd, el tunnel/DNS y el rollback están en
+[`deploy/PRIVATE.md`](deploy/PRIVATE.md). La instancia privada no se indexa
+(`X-Robots-Tag` + `robots.txt`). El sitio público no cambia.
+
 ## Límites
 
 AI4I es un dataset industrial sintético. El encuadre agropecuario es didáctico y no
