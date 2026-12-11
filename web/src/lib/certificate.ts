@@ -53,7 +53,7 @@ export function downloadCertificate(data: CertificateData): void {
 
   context.fillStyle = '#8fa6a3'
   context.font = '400 22px Inter, sans-serif'
-  context.fillText('chiqui.sion.net.ar', 88, 668)
+  context.fillText('ml.sion.net.ar', 88, 668)
   context.fillText('Documento de finalización del recorrido; no es una certificación oficial.', 88, 710)
 
   const link = document.createElement('a')

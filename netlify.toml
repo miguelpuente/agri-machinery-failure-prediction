@@ -1,5 +1,5 @@
 # Optional static fallback. The SION production path is web/deploy/README.md
-# (nginx on sion-oracle, chiqui.sion.net.ar). Netlify does not apply SION headers.
+# (nginx on sion-oracle, ml.sion.net.ar). Netlify does not apply SION headers.
 
 [build]
   base = "web"

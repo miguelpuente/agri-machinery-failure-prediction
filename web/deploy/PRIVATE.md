@@ -1,7 +1,7 @@
 # Private lab pilot — gated client instance
 
 Runbook for a private, client-gated build of **Sion Machine Learning**. The public site at
-`chiqui.sion.net.ar` is unchanged.
+This pilot is served at `ml.sion.net.ar`; the former `chiqui.sion.net.ar` hostname is retired.
 
 ## Scope
 
@@ -67,7 +67,7 @@ port. Check the health status with `docker ps`.
 1. Add the hostname to the `apps-sion` tunnel configuration:
    `<hostname>` → `http://chiqui_private_<slug>:80`.
 2. Create a proxied DNS CNAME for `<hostname>` pointing at the tunnel target.
-3. Keep the public `chiqui.sion.net.ar` route untouched.
+3. `ml.sion.net.ar` is the only hostname served for the lab; do not add a public route.
 
 The exact tunnel config version and DNS target are recorded in `deploy/README.md`.
 
@@ -86,7 +86,7 @@ In the browser:
 - Day 1 opens; progress persists after reload.
 - Export/import JSON works.
 - The certificate downloads.
-- The public site still works at `chiqui.sion.net.ar`.
+- The credentials work from a fresh browser session.
 
 The private instance sends `X-Robots-Tag: noindex, nofollow` and serves a `Disallow: /`
 `robots.txt`.

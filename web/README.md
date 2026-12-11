@@ -1,6 +1,6 @@
 # Sion Machine Learning · sitio interactivo
 
-SPA estática (live en <https://chiqui.sion.net.ar/>) con 24 laboratorios interactivos de mantenimiento predictivo sobre el dataset
+SPA estática (live en <https://ml.sion.net.ar/>) con 24 laboratorios interactivos de mantenimiento predictivo sobre el dataset
 AI4I 2020. Replica la experiencia de un calendario de aprendizaje, pero con la identidad
 institucional de SION y con los datos, métricas y notebooks reales de este repositorio.
 
@@ -113,7 +113,7 @@ El build es completamente estático y usa `base: './'`, así que puede servirse 
 subdirectorio o detrás de SION sin cambiar código.
 
 El camino elegido es **SION**: un contenedor nginx `chiqui_web` en `sion-oracle`, dentro
-de la red existente `sion_frontend`, publicado como `chiqui.sion.net.ar` por el tunnel
+de la red existente `sion_frontend`, publicado como `ml.sion.net.ar` por el tunnel
 `apps-sion`. El runbook completo está en [`deploy/README.md`](deploy/README.md); incluye
 build arm64, compose, tunnel/DNS, headers, Uptime Kuma, verificación y rollback.
 
