@@ -1,0 +1,17 @@
+{
+  "name": "sion-ml-auth",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Branded login and session gate for the private Sion Machine Learning lab",
+  "scripts": {
+    "start": "node server.js",
+    "test": "node --test"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "dependencies": {
+    "bcryptjs": "^3.0.3"
+  }
+}

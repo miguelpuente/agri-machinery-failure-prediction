@@ -10,13 +10,42 @@ services:
       - /tmp
     security_opt:
       - no-new-privileges:true
+    depends_on:
+      ml_auth:
+        condition: service_healthy
     volumes:
-      - ${PRIVATE_HTPASSWD:?set PRIVATE_HTPASSWD}:/etc/nginx/.htpasswd:ro
       - /opt/sion_factory/storage/chiqui/docs:/usr/share/nginx/html/docs:ro
     networks:
       - sion_frontend
     healthcheck:
       test: ["CMD-SHELL", "wget -qO- http://127.0.0.1/healthz >/dev/null || exit 1"]
+      interval: 30s
+      timeout: 3s
+      retries: 3
+      start_period: 5s
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+  ml_auth:
+    image: ${PRIVATE_AUTH_IMAGE:-sion/chiqui-auth:local}
+    container_name: ${PRIVATE_AUTH_CONTAINER:-chiqui_auth}
+    restart: unless-stopped
+    read_only: true
+    tmpfs:
+      - /tmp
+    security_opt:
+      - no-new-privileges:true
+    env_file:
+      - ${PRIVATE_AUTH_ENV:?set PRIVATE_AUTH_ENV}
+    volumes:
+      - ${PRIVATE_HTPASSWD:?set PRIVATE_HTPASSWD}:/etc/auth/htpasswd:ro
+    networks:
+      - sion_frontend
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:8787/healthz >/dev/null || exit 1"]
       interval: 30s
       timeout: 3s
       retries: 3

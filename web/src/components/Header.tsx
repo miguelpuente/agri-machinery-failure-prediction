@@ -1,5 +1,6 @@
-import { Share2 } from 'lucide-react'
+import { LogOut, Share2 } from 'lucide-react'
 
+import { LAB_EDITION } from '../lib/edition'
 import { BRAND } from '../lib/theme'
 import { GitHubIcon } from './icons'
 import { ProgressRing, cn } from './ui'
@@ -57,6 +58,15 @@ export function Header({
             <GitHubIcon className="size-4" aria-hidden="true" />
             GitHub
           </a>
+          {LAB_EDITION === 'private' && (
+            <a
+              className="inline-flex min-h-8 items-center gap-1.5 transition-colors hover:text-foam"
+              href="/logout"
+            >
+              <LogOut className="size-4" aria-hidden="true" />
+              Salir
+            </a>
+          )}
         </nav>
 
         <div className="flex items-center gap-2">
@@ -106,6 +116,15 @@ export function Header({
           <GitHubIcon className="size-3.5" aria-hidden="true" />
           GitHub
         </a>
+        {LAB_EDITION === 'private' && (
+          <a
+            href="/logout"
+            className="inline-flex min-h-8 shrink-0 items-center gap-1.5 rounded-full border border-line bg-panel/50 px-3 py-1.5 text-xs text-mist transition-colors hover:border-sion/40 hover:text-foam"
+          >
+            <LogOut className="size-3.5" aria-hidden="true" />
+            Salir
+          </a>
+        )}
       </nav>
     </header>
   )

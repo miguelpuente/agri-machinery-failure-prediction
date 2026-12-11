@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="es-AR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex, nofollow" />
+    <meta name="theme-color" content="#05080D" />
+    <meta name="description" content="Acceso privado al piloto de Sion Machine Learning." />
+    <title>Acceso privado · Sion Machine Learning</title>
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="stylesheet" href="/login.css" />
+  </head>
+  <body>
+    <main class="shell">
+      <section class="card" aria-labelledby="title">
+        <div class="brand">
+          <span class="mark" aria-hidden="true">S</span>
+          <div>
+            <p class="brand-name">Sion Machine Learning</p>
+            <p class="brand-tag">AI4I · mantenimiento predictivo</p>
+          </div>
+        </div>
+        <p class="edition">Edición privada · {{CLIENT}} · Piloto</p>
+        <h1 id="title">Acceso privado</h1>
+        <p class="lead">
+          Ingresá con las credenciales del piloto para explorar los 24 laboratorios.
+        </p>
+        {{ERROR}}
+        <form method="post" action="/login" autocomplete="on">
+          <input type="hidden" name="next" value="{{NEXT}}" />
+          <label class="field">
+            <span>Usuario</span>
+            <input name="username" type="text" autocomplete="username" required autofocus />
+          </label>
+          <label class="field">
+            <span>Contraseña</span>
+            <input name="password" type="password" autocomplete="current-password" required />
+          </label>
+          <button type="submit">Entrar</button>
+        </form>
+        <p class="foot">SION Soluciones Digitales · {{YEAR}}</p>
+      </section>
+    </main>
+  </body>
+</html>
