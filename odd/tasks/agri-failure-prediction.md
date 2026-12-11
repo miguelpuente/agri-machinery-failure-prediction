@@ -26,7 +26,7 @@ Build the course Pre-Entrega as a modern Python project: an executable pipeline 
 - [x] T2: Scaffold the uv project (`pyproject.toml`, `src/agrofail` stubs, smoke tests, README, dataset download script) with pytest and ruff green.
 - [x] T3: Real dataset acquisition and `load.py` with schema validation (consigna section 1).
 - [x] T4: `eda.py` — distributions, missing values, correlations, basic visualisations (section 2).
-- [ ] T5: `clean.py` — nulls, duplicates, outliers (section 3).
+- [x] T5: `clean.py` — nulls, duplicates, outliers (section 3).
 - [x] T6: `features.py` — categorical encoding, numeric scaling, feature creation/removal (section 4).
 - [x] T7: `select.py` — variable selection, dropping the leakage failure-mode columns (section 5).
 - [x] T8: `split.py` — stratified train/test split (section 6).

@@ -29,10 +29,11 @@ Add a private, client-gated edition of the Sion Machine Learning lab for corpora
 - [x] T4: Add private nginx, compose and runbook.
 - [x] T5: Add the README section.
 - [x] T6: Run tests/build/lint and verify public/private bundles.
-- [ ] T7: Commit.
+- [x] T7: Commit.
 
 ## Log
 
 - **L1** (2026-11-23, verbatim): `Lab / aula privada` → `Piloto corporativo/institucional (Recomendado)`.
 - **L2** (2026-11-23): Decision: MVP is a private static instance with basic auth, a separate container and a runbook. No full LMS (auth/payments/progress sync), no deployment.
 - **L3** (2026-11-23): Implemented `edition.ts` + `PrivateBanner` + `vite-env.d.ts`, `Dockerfile.private`, `nginx.private.conf` (basic auth, noindex, `robots.txt` disallow), `compose.private.yaml`, `deploy/PRIVATE.md` and the `web/README.md` section. Verification: 42 tests pass, public build passes, lint has only the 2 pre-existing warnings, private build contains `Edición privada` and `ACME`.
+- **L4** (2026-12-11): T7 closed: the work unit is committed as `6679c43 feat(web): add private gated lab edition` (11 files, 311 insertions). No deployment executed (S7).
