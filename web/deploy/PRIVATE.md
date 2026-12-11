@@ -3,6 +3,18 @@
 Runbook for a private, client-gated build of **Sion Machine Learning**. The public site at
 This pilot is served at `ml.sion.net.ar`; the former `chiqui.sion.net.ar` hostname is retired.
 
+## Live pilot (2026-12-11)
+
+| Field | Value |
+|---|---|
+| Hostname | `ml.sion.net.ar` |
+| Client label | `SION Academy` |
+| Container | `chiqui_private_sion_academy` |
+| Image | `sion/chiqui-web-private:sion-academy-63da74e3` |
+| Access | HTTP basic auth, user `sion` (password rotated out of band) |
+
+See `README.md` for the full deployment record, verification and rollback.
+
 ## Scope
 
 - One static instance per client or cohort.

@@ -1,29 +1,52 @@
-# Deploy SION · `chiqui.sion.net.ar`
+# Deploy SION · `ml.sion.net.ar` (private pilot)
 
-Runbook for the static site on `sion-oracle`. **Deployed on 2026-11-17** with explicit
-user authorization. The site is live at <https://chiqui.sion.net.ar/>. This document keeps
-the reproducible procedure, current state and next steps.
+Runbook for the private, basic-auth edition of **Sion Machine Learning** on `sion-oracle`.
+**Deployed on 2026-12-11** with explicit user authorization. The former public hostname
+`chiqui.sion.net.ar` is retired; its DNS record was removed and its container stopped.
 
-## Current deployment (2026-11-17)
+## Current deployment (2026-12-11)
 
 | Field | Value |
 |---|---|
-| URL | <https://chiqui.sion.net.ar/> |
-| Container | `chiqui_web` (healthy) on `sion_frontend` |
-| Image | `sion/chiqui-web:ba9f355` |
-| Code | `main` @ `ba9f355` (merge commit of PR #16, material library) |
-| Tunnel | `apps-sion` config version 46, `chiqui.sion.net.ar` → `http://chiqui_web:80` |
-| DNS | proxied `CNAME chiqui` → `9f619bf9-bd07-46bb-882c-51c6288c60df.cfargotunnel.com` |
-| Access | public (no Access app) |
-| Monitor | **pending**: add `https://chiqui.sion.net.ar/healthz` (HTTP 200, body `ok`) in Uptime Kuma |
+| URL | <https://ml.sion.net.ar/> |
+| Container | `chiqui_private_sion_academy` (healthy) on `sion_frontend` |
+| Image | `sion/chiqui-web-private:sion-academy-63da74e3` |
+| Code | `main` @ `63da74e` (hostname rename; private edition from `6679c43`) |
+| Client label | `SION Academy` (private banner) |
+| Access | HTTP basic auth, user `sion`; rotate the password out of band |
+| htpasswd | `/opt/sion_factory/storage/chiqui/private/sion-academy.htpasswd` (root:root 644, bcrypt) |
+| Tunnel | `apps-sion` (`9f619bf9-bd07-46bb-882c-51c6288c60df`), config version 49, `ml.sion.net.ar` → `http://chiqui_private_sion_academy:80` |
+| DNS | proxied `CNAME ml` → `9f619bf9-bd07-46bb-882c-51c6288c60df.cfargotunnel.com` |
+| Monitor | **pending**: add `https://ml.sion.net.ar/healthz` (HTTP 200, body `ok`) in Uptime Kuma |
 | Material | 18 PDFs on `/opt/sion_factory/storage/chiqui/docs`, mounted read-only at `/usr/share/nginx/html/docs` |
 
-Verified after deploy from `main`: `/healthz` 200, SPA deep links, `manifest.webmanifest`
-with `application/manifest+json`, self-hosted fonts, PWA service worker, production smoke
-(24 labs, progress, import/export, certificate), all 18 material PDFs returning
-`application/pdf`, and axe audit (0 violations). PR #15 and PR #16 were merged to `main`;
-the live image is the merge commit `ba9f355`. A later docs-only commit does not require a
-redeploy.
+Verified after deploy: `/` returns 401 without credentials and 200 with them, `/healthz`
+returns `ok` without auth, `/docs/ml-clase-01.pdf` returns `application/pdf`, the banner
+shows `SION Academy`, and the response carries `X-Robots-Tag: noindex, nofollow`.
+
+The previous public deployment (`chiqui_web`, image `sion/chiqui-web:ba9f355`) is kept as a
+stopped container for rollback. Its DNS record was deleted. Do not restart it unless the
+owner explicitly asks to restore the public site.
+
+## Architecture
+
+```text
+Internet
+  └─ Cloudflare (TLS, CDN)
+       └─ Tunnel apps-sion
+            └─ ml.sion.net.ar → http://chiqui_private_sion_academy:80
+                 └─ nginx (static dist/, basic auth, docs volume)
+```
+
+- Container: `chiqui_private_sion_academy`, image built from `web/deploy/Dockerfile.private`.
+- Network: existing `sion_frontend` (external; never create a new network).
+- No PostgreSQL, Redis, qcluster, migrations, collectstatic, or backups: the site is a
+  reproducible static build.
+- Composes are isolated: the private stack uses `-p chiqui-private`; the retired public
+  stack used `-p deploy`.
+- No Sentry/GlitchTip in the private image: `Dockerfile.private` does not accept
+  `VITE_SENTRY_DSN`, so the SDK is a no-op. The old public DSN at `chiqui.sion.net.ar` is
+  retired with the hostname.
 
 ## Material PDFs (109 MB)
 
@@ -63,138 +86,128 @@ The compose file mounts the directory read-only; nginx serves `/docs/` with a 7-
 and the inherited security headers. A fresh server needs this sync before the material
 links work. The Markdown transcriptions stay in GitHub and are linked from the site.
 
-## Architecture
-
-```text
-Internet
-  └─ Cloudflare (TLS, CDN)
-       └─ Tunnel apps-sion
-            └─ chiqui.sion.net.ar → http://chiqui_web:80
-                 └─ nginx (static dist/)
-```
-
-- Container: `chiqui_web`, image built from `web/deploy/Dockerfile`.
-- Network: existing `sion_frontend` (external; never create a new network).
-- No PostgreSQL, Redis, qcluster, migrations, collectstatic, or backups: the site is a
-  reproducible static build.
-- Cloudflare Tunnel `apps-sion` (`9f619bf9-bd07-46bb-882c-51c6288c60df`) is the ingress.
-  The dashboard is the operational source of truth.
-- No Access policy for the public site. Add MFA only if the owner changes the decision.
-
 ## Prerequisites
 
 - Explicit authorization for this deploy.
 - `ssh sion-oracle` working (Cloudflare Access).
 - Docker + compose on `sion-oracle` (already present).
-- Cloudflare dashboard access to the `apps-sion` tunnel and DNS for `sion.net.ar`.
+- Cloudflare dashboard/API access to the `apps-sion` tunnel and DNS for `sion.net.ar`.
 - Uptime Kuma admin access for the monitor.
 - The repository is public; no secrets are needed in the image or compose file.
 
-## Build
+## Build (private edition)
 
 On `sion-oracle`, from a clean checkout of this repository:
 
 ```bash
-cd /opt/sion_factory/projects
-git clone https://github.com/miguelpuente/agri-machinery-failure-prediction.git chiqui-ml
-cd chiqui-ml
-git switch main
-TAG="$(git rev-parse --short HEAD)"
-docker build -f web/deploy/Dockerfile -t "sion/chiqui-web:${TAG}" web
+cd /opt/sion_factory/projects/chiqui-ml
+git pull --ff-only origin main
+cd web
+TAG="$(git rev-parse --short=8 HEAD)"
+docker build -f deploy/Dockerfile.private \
+  --build-arg VITE_LAB_CLIENT="SION Academy" \
+  -t "sion/chiqui-web-private:sion-academy-${TAG}" .
 ```
 
-For a local build on `webserversionai1` (also arm64), the same command works. If the
-build runs elsewhere, use `docker buildx --platform linux/arm64` or push the image to the
-registry before pulling it on `sion-oracle`.
+`VITE_LAB_EDITION=private` is the default in `Dockerfile.private`; the banner text is baked
+into the static bundle.
 
-## Deploy
+## Deploy (private edition)
 
 ```bash
 cd /opt/sion_factory/projects/chiqui-ml
-CHIQUI_IMAGE="sion/chiqui-web:${TAG}" \
-  docker compose -f web/deploy/compose.prod.yaml up -d
+PRIVATE_IMAGE="sion/chiqui-web-private:sion-academy-${TAG}" \
+PRIVATE_CONTAINER="chiqui_private_sion_academy" \
+PRIVATE_HTPASSWD="/opt/sion_factory/storage/chiqui/private/sion-academy.htpasswd" \
+  docker compose -p chiqui-private -f web/deploy/compose.private.yaml up -d
 
-docker ps --filter name=chiqui_web
-docker inspect --format '{{.State.Health.Status}}' chiqui_web
-docker exec chiqui_web wget -qO- http://127.0.0.1/healthz
+docker ps --filter name=chiqui_private_sion_academy
+docker inspect --format '{{.State.Health.Status}}' chiqui_private_sion_academy
 ```
 
-Do **not** run `docker compose down`, `docker stop`, or `docker run` manually. Do not
-create networks. The compose project uses the existing `sion_frontend` network.
+Do **not** run `docker compose down`, `docker stop`, or `docker run` manually. Do not create
+networks. The compose project uses the existing `sion_frontend` network.
+
+## Credentials
+
+Create or rotate the `.htpasswd` outside the repository:
+
+```bash
+mkdir -p /opt/sion_factory/storage/chiqui/private
+printf 'new-password\n' | docker run --rm -i \
+  -v /opt/sion_factory/storage/chiqui/private:/out \
+  httpd:2.4-alpine htpasswd -B -c -i /out/sion-academy.htpasswd sion
+chmod 644 /opt/sion_factory/storage/chiqui/private/sion-academy.htpasswd
+```
+
+Restart the container after rotating. The file is a bcrypt hash, not plaintext.
 
 ## Cloudflare ingress + DNS
 
-In the `apps-sion` tunnel configuration, add a public hostname:
+In the `apps-sion` tunnel configuration (dashboard or API), add:
 
 | Field | Value |
 |---|---|
-| Hostname | `chiqui.sion.net.ar` |
-| Service | `http://chiqui_web:80` |
-| Access | none (public) |
+| Hostname | `ml.sion.net.ar` |
+| Service | `http://chiqui_private_sion_academy:80` |
+| Access | none (public hostname; the app enforces basic auth) |
 
-Create the proxied DNS record `CNAME chiqui -> 9f619bf9-bd07-46bb-882c-51c6288c60df.cfargotunnel.com`
-(or let the dashboard create it). Revalidate the tunnel configuration before changing it:
-`chiqui.sion.net.ar` does not exist in DNS or ingress at the time of this runbook.
+Create the proxied DNS record `CNAME ml -> 9f619bf9-bd07-46bb-882c-51c6288c60df.cfargotunnel.com`
+(or let the dashboard create it). Do not add a public route for the lab; `ml.sion.net.ar`
+is the only hostname.
 
 ## Monitoring
 
 Add an Uptime Kuma HTTP(s) monitor:
 
-- URL: `https://chiqui.sion.net.ar/healthz`
+- URL: `https://ml.sion.net.ar/healthz`
 - Interval: 60 s
 - Expected: HTTP 200, body `ok`
-- Notifications: the existing SION channel.
+- Notifications: the existing SION channel
 
 ## Verification
 
 ```bash
-curl -sS -o /dev/null -w '%{http_code}\n' https://chiqui.sion.net.ar/
-curl -sS https://chiqui.sion.net.ar/healthz
-curl -sSI https://chiqui.sion.net.ar/ | sed -n '1,20p'
-curl -sSI https://chiqui.sion.net.ar/assets/ | sed -n '1,20p'
+curl -sS -o /dev/null -w '%{http_code}\n' https://ml.sion.net.ar/                 # 401
+curl -sS -o /dev/null -w '%{http_code}\n' -u sion:<password> https://ml.sion.net.ar/  # 200
+curl -sS https://ml.sion.net.ar/healthz                                            # ok
+curl -sSI -u sion:<password> https://ml.sion.net.ar/ | grep -i 'x-robots'           # noindex, nofollow
+curl -sS -o /dev/null -w '%{http_code} %{content_type}\n' \
+  -u sion:<password> https://ml.sion.net.ar/docs/ml-clase-01.pdf                    # 200 application/pdf
 ```
 
-Expected:
+In the browser:
 
-- `/` and `/?dia=21` return 200 (SPA fallback).
-- `/healthz` returns `ok`.
-- `X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy`,
-  `Permissions-Policy` and `Content-Security-Policy` are present.
-- Hashed assets under `/assets/` return long-lived cache headers; `index.html` is
-  no-cache.
-- No console errors in the browser; the 24 labs render.
+- The private banner `Edición privada · SION Academy · Piloto` is visible.
+- Day 1 opens; progress persists after reload.
+- Export/import JSON works.
+- The certificate downloads.
+- `chiqui.sion.net.ar` no longer resolves.
+
+## Rotation and offboarding
+
+- Rotate a password: recreate the `.htpasswd` and restart the container.
+- Remove a user: `htpasswd -D <file> <user>` and restart the container.
+- Offboard: stop the container, remove the tunnel hostname and DNS record, delete the
+  `.htpasswd` file and archive or delete the image.
+- Ask the client to clear site data so the service worker cache is removed from shared
+  devices.
 
 ## Rollback
 
-Keep the previous image tag. Rollback is a compose recreate with the previous tag:
+Private stack:
 
 ```bash
-CHIQUI_IMAGE="sion/chiqui-web:<previous-tag>" \
-  docker compose -f web/deploy/compose.prod.yaml up -d --force-recreate
+PRIVATE_IMAGE="sion/chiqui-web-private:<previous-tag>" \
+PRIVATE_CONTAINER="chiqui_private_sion_academy" \
+PRIVATE_HTPASSWD="/opt/sion_factory/storage/chiqui/private/sion-academy.htpasswd" \
+  docker compose -p chiqui-private -f web/deploy/compose.private.yaml up -d --force-recreate
 ```
 
-Do not remove the tunnel hostname or DNS record unless the owner explicitly retires the
-site. If the site must be retired, remove the tunnel hostname and DNS record first, then
-stop the container.
+Restoring the retired public site is a separate owner decision: recreate the DNS record,
+add the tunnel route back to `chiqui_web`, and start the stopped container.
 
 ## Optional fallback
 
 The root `netlify.toml` remains as an optional static fallback. It is **not** the SION
 deployment path and does not apply headers on `sion-oracle`; nginx owns the SION headers.
-
-## Sentry/GlitchTip (2026-11-24)
-
-`chiqui_web` reports browser errors to GlitchTip project 12. The public DSN is
-`https://<public-key>@chiqui.sion.net.ar/12`; nginx proxies `/api/12/` to
-`http://glitchtip:8000` and the container is attached to `sion_backend` for
-that upstream only. The GlitchTip UI remains internal.
-
-Build with the public DSN (embedded in the bundle by Vite):
-
-```bash
-docker build -f web/deploy/Dockerfile -t "sion/chiqui-web:${TAG}" \
-  --build-arg VITE_SENTRY_DSN="https://<public-key>@chiqui.sion.net.ar/12" \
-  --build-arg VITE_SENTRY_ENVIRONMENT=production web
-```
-
-Without `VITE_SENTRY_DSN`, the SDK is a no-op and the site builds normally.
