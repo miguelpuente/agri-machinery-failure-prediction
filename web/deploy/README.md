@@ -10,8 +10,8 @@ Runbook for the private, form-login edition of **Sion Machine Learning** on `sio
 |---|---|
 | URL | <https://ml.sion.net.ar/> |
 | Container | `chiqui_private_sion_academy` (static nginx) + `chiqui_private_sion_academy_auth` (auth), both healthy on `sion_frontend` |
-| Image | `sion/chiqui-web-private:sion-academy-03a6284`; auth `sion/chiqui-auth:874b47f9` |
-| Code | `main` @ `03a6284` (relative redirect fix; branded auth in `874b47f`) |
+| Image | `sion/chiqui-web-private:sion-academy-ab65b760`; auth `sion/chiqui-auth:ab65b760` |
+| Code | `main` @ `ab65b76` (edge-cache fix; branded auth in `874b47f`) |
 | Client label | `SION Academy` (private banner) |
 | Access | Branded form login at `/login`; signed `sion_ml_session` cookie (`HttpOnly`, `Secure`, `SameSite=Lax`, 12 h); user `sion` |
 | htpasswd | `/opt/sion_factory/storage/chiqui/private/sion-academy.htpasswd` (root:root 644, bcrypt) |
@@ -25,7 +25,9 @@ Verified after deploy: `/` returns a relative `302` to `/login?next=/` without a
 `/login` returns the branded form; `POST /login` with the demo pair returns `303` and the
 signed cookie; `/` and `/assets/*` return `200` with the cookie; `/healthz` and `/fonts/*`
 are public; `/docs/ml-clase-01.pdf` returns `application/pdf` with the cookie; the response
-carries `X-Robots-Tag: noindex, nofollow` and no `WWW-Authenticate` header.
+carries `X-Robots-Tag: noindex, nofollow` and no `WWW-Authenticate` header. Gated
+responses carry `Cache-Control: private` and Cloudflare bypasses the edge
+(`cf-cache-status: BYPASS`), so `/docs/` and `/assets/` cannot leak through the cache.
 
 The previous public deployment (`chiqui_web`, image `sion/chiqui-web:ba9f355`) is kept as a
 stopped container for rollback. Its DNS record was deleted. Do not restart it unless the
@@ -194,6 +196,9 @@ curl -sS -b /tmp/ml.jar -o /dev/null -w '%{http_code}\n' https://ml.sion.net.ar/
 curl -sS https://ml.sion.net.ar/healthz                                              # ok
 curl -sS -b /tmp/ml.jar -o /dev/null -w '%{http_code} %{content_type}\n' \
   https://ml.sion.net.ar/docs/ml-clase-01.pdf                                       # 200 application/pdf
+curl -sSI https://ml.sion.net.ar/docs/ml-clase-01.pdf | grep -i 'cf-cache-status'    # BYPASS
+curl -sS -o /dev/null -w '%{http_code}\n' -X POST -H 'Content-Type: application/json' \
+  --data '{"username":"sion","password":"x"}' https://ml.sion.net.ar/login          # 415
 ```
 
 In the browser:
