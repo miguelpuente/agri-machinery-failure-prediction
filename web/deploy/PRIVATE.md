@@ -37,7 +37,7 @@ See `README.md` for the full deployment record, verification and rollback.
 ```bash
 mkdir -p /opt/sion_factory/storage/chiqui/private
 htpasswd -B -c /opt/sion_factory/storage/chiqui/private/<slug>.htpasswd <user>
-chmod 640 /opt/sion_factory/storage/chiqui/private/<slug>.htpasswd
+chmod 644 /opt/sion_factory/storage/chiqui/private/<slug>.htpasswd  # readable by the node user
 ```
 
 If `htpasswd` is not installed:

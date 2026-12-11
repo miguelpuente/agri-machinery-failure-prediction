@@ -142,28 +142,46 @@ function sessionCookie(name, value, maxAge, secure) {
 function readBody(request, limit = 4096) {
   return new Promise((resolve, reject) => {
     let size = 0
+    let exceeded = false
     const chunks = []
     request.on('data', (chunk) => {
+      if (exceeded) return
       size += chunk.length
       if (size > limit) {
+        exceeded = true
         reject(new Error('payload_too_large'))
-        request.destroy()
         return
       }
       chunks.push(chunk)
     })
-    request.on('end', () => resolve(Buffer.concat(chunks).toString('utf8')))
-    request.on('error', reject)
+    request.on('end', () => {
+      if (!exceeded) resolve(Buffer.concat(chunks).toString('utf8'))
+    })
+    request.on('error', (error) => {
+      if (!exceeded) reject(error)
+    })
   })
+}
+
+function nextFromUrl(url) {
+  if (url.search.startsWith('?next=')) {
+    try {
+      return safeNext(decodeURIComponent(url.search.slice('?next='.length)))
+    } catch {
+      return '/'
+    }
+  }
+  return safeNext(url.searchParams.get('next'))
 }
 
 function renderLogin(template, { clientLabel, next, error }) {
   const errorHtml = error ? `<p class="error" role="alert">${escapeHtml(error)}</p>` : ''
+  const year = String(new Date().getFullYear())
   return template
-    .replaceAll('{{CLIENT}}', escapeHtml(clientLabel))
-    .replaceAll('{{NEXT}}', escapeHtml(safeNext(next)))
-    .replaceAll('{{ERROR}}', errorHtml)
-    .replaceAll('{{YEAR}}', String(new Date().getFullYear()))
+    .replaceAll('{{CLIENT}}', () => escapeHtml(clientLabel))
+    .replaceAll('{{NEXT}}', () => escapeHtml(safeNext(next)))
+    .replaceAll('{{ERROR}}', () => errorHtml)
+    .replaceAll('{{YEAR}}', () => year)
 }
 
 export function createApp(options = {}) {
@@ -215,12 +233,16 @@ export function createApp(options = {}) {
         'Cache-Control': 'no-store',
       }, renderLogin(loginHtml, {
         clientLabel,
-        next: url.searchParams.get('next'),
+        next: nextFromUrl(url),
         error: '',
       }))
     }
 
     if (request.method === 'POST' && url.pathname === '/login') {
+      const contentType = String(request.headers['content-type'] ?? '').toLowerCase()
+      if (!contentType.startsWith('application/x-www-form-urlencoded')) {
+        return sendText(response, 415, 'unsupported media type\n')
+      }
       let body
       try {
         body = await readBody(request)
