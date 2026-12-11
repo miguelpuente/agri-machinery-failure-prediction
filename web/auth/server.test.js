@@ -61,7 +61,8 @@ test('session round-trip, tampering and expiry', () => {
   const [payload, signature] = token.split('.')
   const tamperedPayload = `${payload.slice(0, -1)}${payload.slice(-1) === 'A' ? 'B' : 'A'}.${signature}`
   assert.equal(verifySession(tamperedPayload, { secret, now: 1_000_000 }), null)
-  assert.equal(verifySession(`${payload}.${signature.slice(0, -1)}A`, { secret, now: 1_000_000 }), null)
+  const tamperedSignature = `${signature[0] === 'A' ? 'B' : 'A'}${signature.slice(1)}`
+  assert.equal(verifySession(`${payload}.${tamperedSignature}`, { secret, now: 1_000_000 }), null)
 
   assert.equal(verifySession(token, { secret, now: 1_060_001 }), null)
 })
