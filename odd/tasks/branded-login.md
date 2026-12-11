@@ -28,12 +28,14 @@ Replace the browser-native HTTP Basic Auth dialog on the private lab at `ml.sion
 - [x] T3: Implement the branded `login.html` / `login.css`.
 - [x] T4: Update `nginx.private.conf` and `compose.private.yaml`.
 - [x] T5: Run local tests, web tests/build and the nginx config check.
-- [ ] T6: Deploy the auth + static images, the env file and the compose stack; run the end-to-end checks.
-- [ ] T7: Update the deploy docs and commit the work units.
+- [x] T6: Deploy the auth + static images, the env file and the compose stack; run the end-to-end checks.
+- [x] T7: Update the deploy docs and commit the work units.
 
 ## Log
 
 - **L1** (2026-12-11, verbatim): `mejora el diseño del login para hacerlo coherente con el sitio, me explico? pregunta interactivamente lo que sea necesario`.
 - **L2** (2026-12-11): Decision: custom login service (user chose `Login propio a medida` over oauth2-proxy or a native-popup tweak). Native HTTP Basic Auth cannot be styled; a form + cookie session is required.
 - **L3** (2026-12-11): Design tokens copied from `web/src/index.css`; credentials remain `sion` / `sion` for the LinkedIn demo and the existing htpasswd file is the source of truth.
-- **L4** (2026-12-11): T2-T5 done. Auth service (`web/auth/server.js`, Node 24 + bcryptjs) with unit/integration tests: RED (missing module) → GREEN 4/4; `login.html`/`login.css` use the site tokens and a headless-Chrome screenshot was checked. Nginx now uses `auth_request` with a branded redirect; login POSTs are rate-limited by `CF-Connecting-IP` with 8 KB body cap; `compose.private.yaml` adds `ml_auth`. Verification: `node --test` 4 pass, web `npm run test` 42 pass, `npm run build` OK, `nginx -t` OK, local Docker E2E (302 gate, 200 login, 303 login success, 200 with cookie, asset 302 without cookie/200 with cookie, fonts/healthz public).
+- **L4** (2026-12-11): T2-T5 done.
+- **L5** (2026-12-11): T6-T7 done. Deployed images `sion/chiqui-auth:874b47f9` and `sion/chiqui-web-private:sion-academy-03a6284`; containers `chiqui_private_sion_academy` and `chiqui_private_sion_academy_auth` healthy; cookie secret in `/opt/sion_factory/storage/chiqui/private/auth.env` (mode 600, outside the repo). Live E2E: `/` → relative `302 /login?next=/`, `/login` 200 branded, `POST /login` 303 + signed cookie, `/` 200 with cookie, `/assets/*` 302 without cookie / 200 with it, `/fonts/*` and `/healthz` public, PDF 200 `application/pdf`, logout 303, no `WWW-Authenticate`. Fixed a redirect downgrade: nginx emitted `http://` because the origin sees HTTP behind Cloudflare; `absolute_redirect off` in `03a6284` keeps it relative. Docs updated in `web/deploy/README.md` and `web/deploy/PRIVATE.md`.
+ Auth service (`web/auth/server.js`, Node 24 + bcryptjs) with unit/integration tests: RED (missing module) → GREEN 4/4; `login.html`/`login.css` use the site tokens and a headless-Chrome screenshot was checked. Nginx now uses `auth_request` with a branded redirect; login POSTs are rate-limited by `CF-Connecting-IP` with 8 KB body cap; `compose.private.yaml` adds `ml_auth`. Verification: `node --test` 4 pass, web `npm run test` 42 pass, `npm run build` OK, `nginx -t` OK, local Docker E2E (302 gate, 200 login, 303 login success, 200 with cookie, asset 302 without cookie/200 with cookie, fonts/healthz public).
