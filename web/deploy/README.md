@@ -10,8 +10,8 @@ Runbook for the private, form-login edition of **Sion Machine Learning** on `sio
 |---|---|
 | URL | <https://ml.sion.net.ar/> |
 | Container | `chiqui_private_sion_academy` (static nginx) + `chiqui_private_sion_academy_auth` (auth), both healthy on `sion_frontend` |
-| Image | `sion/chiqui-web-private:sion-academy-52fea416`; auth `sion/chiqui-auth:04ee54a1` |
-| Code | `main` @ `04ee54a` (a11y audit + auth lint refactor; UI in `52fea41`) |
+| Image | `sion/chiqui-web-private:sion-academy-358bcce3`; auth `sion/chiqui-auth:04ee54a1` |
+| Code | `main` @ `358bcce` (hostname rename in sitemap/robots; UI in `52fea41`) |
 | Client label | `SION Academy` (private banner) |
 | Access | Branded form login at `/login`; signed `sion_ml_session` cookie (`HttpOnly`, `Secure`, `SameSite=Lax`, 12 h); user `sion` |
 | htpasswd | `/opt/sion_factory/storage/chiqui/private/sion-academy.htpasswd` (root:root 644, bcrypt) |
