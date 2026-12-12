@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://chiqui.sion.net.ar/sitemap.xml
+Sitemap: https://ml.sion.net.ar/sitemap.xml

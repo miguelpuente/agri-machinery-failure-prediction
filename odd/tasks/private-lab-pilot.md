@@ -8,7 +8,7 @@
 
 ## Objective
 
-Add a private, client-gated edition of the Sion Machine Learning lab for corporate/institutional pilots: a static build with a private banner, nginx basic auth, a separate compose service, and a provisioning runbook. The public lab at `chiqui.sion.net.ar` stays unchanged; no deployment is executed without explicit authorization.
+Add a private, client-gated edition of the Sion Machine Learning lab for corporate/institutional pilots: a static build with a private banner, an auth gate, a separate compose service, and a provisioning runbook. The initial scope kept the public lab at `chiqui.sion.net.ar` unchanged; the user later authorized replacing that hostname with `ml.sion.net.ar` (L6). No deployment without explicit authorization.
 
 ## Specs
 
@@ -37,4 +37,6 @@ Add a private, client-gated edition of the Sion Machine Learning lab for corpora
 - **L2** (2026-11-23): Decision: MVP is a private static instance with basic auth, a separate container and a runbook. No full LMS (auth/payments/progress sync), no deployment.
 - **L3** (2026-11-23): Implemented `edition.ts` + `PrivateBanner` + `vite-env.d.ts`, `Dockerfile.private`, `nginx.private.conf` (basic auth, noindex, `robots.txt` disallow), `compose.private.yaml`, `deploy/PRIVATE.md` and the `web/README.md` section. Verification: 42 tests pass, public build passes, lint has only the 2 pre-existing warnings, private build contains `Edición privada` and `ACME`.
 - **L4** (2026-12-11): T7 closed: the work unit is committed as `6679c43 feat(web): add private gated lab edition` (11 files, 311 insertions). No deployment executed (S7).
-- **L5** (2026-12-11): Deployment authorized and executed. `ml.sion.net.ar` replaces `chiqui.sion.net.ar`; client label `SION Academy`; container `chiqui_private_sion_academy`; image `sion/chiqui-web-private:sion-academy-63da74e3`; tunnel `apps-sion` config v49; proxied CNAME `ml`; `chiqui` DNS deleted and `chiqui_web` stopped. Basic auth user `sion` (password delivered out of band). Verified: 401/200, `/healthz` 200, `/docs/ml-clase-01.pdf` 200 `application/pdf`, banner text baked, `X-Robots-Tag: noindex, nofollow`. Code commit `63da74e` on `main` carries the hostname rename.
+- **L5** (2026-12-11): Deployment authorized and executed.
+- **L6** (2026-12-11, verbatim): `ok ahora entiendo, si hazlo. Además cambia el dns subdominio a ml.sion.net.ar reemplazando chiqui.sion.net.ar. Me exlico? pregunta interactivamente lo que sea necesario`. Decision: `ml.sion.net.ar` replaces the retired `chiqui.sion.net.ar`; the private instance and its branded login are served at ml.
+ `ml.sion.net.ar` replaces `chiqui.sion.net.ar`; client label `SION Academy`; container `chiqui_private_sion_academy`; image `sion/chiqui-web-private:sion-academy-63da74e3`; tunnel `apps-sion` config v49; proxied CNAME `ml`; `chiqui` DNS deleted and `chiqui_web` stopped. Basic auth user `sion` (password delivered out of band). Verified: 401/200, `/healthz` 200, `/docs/ml-clase-01.pdf` 200 `application/pdf`, banner text baked, `X-Robots-Tag: noindex, nofollow`. Code commit `63da74e` on `main` carries the hostname rename.
