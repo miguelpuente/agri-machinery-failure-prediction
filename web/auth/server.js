@@ -34,7 +34,10 @@ export function safeNext(value) {
   if (value.length === 0 || value.length > 2048) return '/'
   if (!value.startsWith('/')) return '/'
   if (value.startsWith('//') || value.startsWith('/\\')) return '/'
-  if (/[\u0000-\u001f\u007f]/.test(value)) return '/'
+  for (const character of value) {
+    const code = character.charCodeAt(0)
+    if (code <= 0x1f || code === 0x7f) return '/'
+  }
   return value
 }
 
