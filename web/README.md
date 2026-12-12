@@ -43,6 +43,7 @@ Abrir `http://localhost:5173` (o el puerto que indique Vite).
 | `npm run verify` | `test` + `build` + `lint` |
 | `npm run smoke` | Playwright: rendering de los 24 labs, progreso, import/export, share, foco y overflow móvil |
 | `npm run audit` | axe-core: accesibilidad y overflow en 5 vistas × desktop/mobile |
+| `npm run audit:private` | Deploy privado: login + 24 labs × desktop/mobile, axe y overflow |
 
 El smoke test y la auditoría necesitan el servidor de desarrollo corriendo en
 `http://localhost:4173` (o definir `BASE_URL`):
@@ -56,6 +57,10 @@ npm run audit
 La CI de GitHub está bloqueada por el guard de la factory: no hay runner self-hosted
 online para este repo (`can-reenable-ci.py` devuelve exit 1). Por eso `verify`, `smoke` y
 `audit` son gates locales hasta que se habilite un runner.
+
+`npm run audit:private` apunta por defecto a `https://ml.sion.net.ar`, inicia sesión con
+`sion` / `sion` y recorre el login, el estado de error y los 24 labs en desktop y mobile
+(aceptá `BASE_URL`, `ML_USER`, `ML_PASS` y `AUDIT_ARTIFACTS`).
 
 ## Datos reales
 

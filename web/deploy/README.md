@@ -179,15 +179,17 @@ is the only hostname.
 
 ## Accessibility
 
-Run the private login audit from `web/`:
+Run the full private audit from `web/`:
 
 ```bash
-npm run audit:login
+npm run audit:private
 ```
 
-It runs axe plus keyboard checks against `BASE_URL` (default `https://ml.sion.net.ar`) for the
-login page, the invalid-credentials state and the Day 2 modal, on desktop and mobile. It logs
-in with `ML_USER` / `ML_PASS` (default `sion` / `sion`).
+It logs in with `ML_USER` / `ML_PASS` (default `sion` / `sion`), checks the login page and the
+invalid-credentials state with axe, then visits all 24 labs on desktop and mobile measuring
+horizontal overflow, modal overflow and sidebar overlap, plus axe violations inside each
+modal. `BASE_URL` defaults to `https://ml.sion.net.ar`; failure screenshots and `report.json`
+land in `AUDIT_ARTIFACTS` (default `audit-artifacts/`).
 
 ## Monitoring
 
