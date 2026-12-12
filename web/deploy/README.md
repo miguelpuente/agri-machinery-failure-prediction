@@ -10,8 +10,8 @@ Runbook for the private, form-login edition of **Sion Machine Learning** on `sio
 |---|---|
 | URL | <https://ml.sion.net.ar/> |
 | Container | `chiqui_private_sion_academy` (static nginx) + `chiqui_private_sion_academy_auth` (auth), both healthy on `sion_frontend` |
-| Image | `sion/chiqui-web-private:sion-academy-ab65b760`; auth `sion/chiqui-auth:ab65b760` |
-| Code | `main` @ `ab65b76` (edge-cache fix; branded auth in `874b47f`) |
+| Image | `sion/chiqui-web-private:sion-academy-52fea41`; auth `sion/chiqui-auth:ab65b760` |
+| Code | `main` @ `52fea41` (Day 2 layout; edge-cache/auth hardening in `ab65b76`) |
 | Client label | `SION Academy` (private banner) |
 | Access | Branded form login at `/login`; signed `sion_ml_session` cookie (`HttpOnly`, `Secure`, `SameSite=Lax`, 12 h); user `sion` |
 | htpasswd | `/opt/sion_factory/storage/chiqui/private/sion-academy.htpasswd` (root:root 644, bcrypt) |
@@ -27,7 +27,9 @@ signed cookie; `/` and `/assets/*` return `200` with the cookie; `/healthz` and 
 are public; `/docs/ml-clase-01.pdf` returns `application/pdf` with the cookie; the response
 carries `X-Robots-Tag: noindex, nofollow` and no `WWW-Authenticate` header. Gated
 responses carry `Cache-Control: private` and Cloudflare bypasses the edge
-(`cf-cache-status: BYPASS`), so `/docs/` and `/assets/` cannot leak through the cache.
+(`cf-cache-status: BYPASS`), so `/docs/` and `/assets/` cannot leak through the cache. The Day 2 lab stacks its
+panels and formats sensor values so wide tables scroll inside the panel instead of
+overlapping the modal sidebar.
 
 The previous public deployment (`chiqui_web`, image `sion/chiqui-web:ba9f355`) is kept as a
 stopped container for rollback. Its DNS record was deleted. Do not restart it unless the
