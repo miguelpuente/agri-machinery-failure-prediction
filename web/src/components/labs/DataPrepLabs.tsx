@@ -199,9 +199,14 @@ export function NullsImputationLab() {
     .map((row) =>
       columns.map((column) => {
         const value = row[column]
+        const digits = column === 'Rotational speed [rpm]' ? 0 : 2
         if (value == null && column in sensorStats) {
           const stats = sensorStats[column as (typeof SENSORS)[number]]
-          return strategy === 'mean' ? stats.mean : stats.median
+          const imputed = strategy === 'mean' ? stats.mean : stats.median
+          return formatDecimal(imputed, digits)
+        }
+        if (typeof value === 'number' && column in sensorStats) {
+          return formatDecimal(value, digits)
         }
         return value ?? null
       }),
@@ -214,7 +219,7 @@ export function NullsImputationLab() {
         sensores. El resto de los números es real.
       </Callout>
 
-      <div className="grid gap-3 lg:grid-cols-[1fr_0.9fr]">
+      <div className="grid gap-3">
         <LabPanel title="Estrategia de imputación">
           <Segmented
             label="Estrategia"

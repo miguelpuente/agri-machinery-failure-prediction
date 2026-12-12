@@ -16,7 +16,7 @@ export function LabPanel({
   title?: string
 }) {
   return (
-    <div className={cn('rounded-xl border border-line bg-panel-2/50 p-3.5', className)}>
+    <div className={cn('min-w-0 rounded-xl border border-line bg-panel-2/50 p-3.5', className)}>
       {title ? (
         <p className="mb-2 font-mono text-[10px] uppercase tracking-[0.14em] text-mist">{title}</p>
       ) : null}
