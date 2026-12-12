@@ -12,6 +12,7 @@
     "test:watch": "vitest",
     "smoke": "node scripts/smoke.mjs",
     "audit": "node scripts/audit.mjs",
+    "audit:login": "node scripts/a11y-login.mjs",
     "verify": "npm run test && npm run build && npm run lint"
   },
   "dependencies": {
