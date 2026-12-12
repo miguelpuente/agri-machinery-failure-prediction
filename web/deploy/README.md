@@ -10,8 +10,8 @@ Runbook for the private, form-login edition of **Sion Machine Learning** on `sio
 |---|---|
 | URL | <https://ml.sion.net.ar/> |
 | Container | `chiqui_private_sion_academy` (static nginx) + `chiqui_private_sion_academy_auth` (auth), both healthy on `sion_frontend` |
-| Image | `sion/chiqui-web-private:sion-academy-52fea41`; auth `sion/chiqui-auth:ab65b760` |
-| Code | `main` @ `52fea41` (Day 2 layout; edge-cache/auth hardening in `ab65b76`) |
+| Image | `sion/chiqui-web-private:sion-academy-52fea416`; auth `sion/chiqui-auth:04ee54a1` |
+| Code | `main` @ `04ee54a` (a11y audit + auth lint refactor; UI in `52fea41`) |
 | Client label | `SION Academy` (private banner) |
 | Access | Branded form login at `/login`; signed `sion_ml_session` cookie (`HttpOnly`, `Secure`, `SameSite=Lax`, 12 h); user `sion` |
 | htpasswd | `/opt/sion_factory/storage/chiqui/private/sion-academy.htpasswd` (root:root 644, bcrypt) |
@@ -176,6 +176,18 @@ In the `apps-sion` tunnel configuration (dashboard or API), add:
 Create the proxied DNS record `CNAME ml -> 9f619bf9-bd07-46bb-882c-51c6288c60df.cfargotunnel.com`
 (or let the dashboard create it). Do not add a public route for the lab; `ml.sion.net.ar`
 is the only hostname.
+
+## Accessibility
+
+Run the private login audit from `web/`:
+
+```bash
+npm run audit:login
+```
+
+It runs axe plus keyboard checks against `BASE_URL` (default `https://ml.sion.net.ar`) for the
+login page, the invalid-credentials state and the Day 2 modal, on desktop and mobile. It logs
+in with `ML_USER` / `ML_PASS` (default `sion` / `sion`).
 
 ## Monitoring
 

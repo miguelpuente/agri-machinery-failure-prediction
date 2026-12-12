@@ -10,7 +10,7 @@ at `ml.sion.net.ar`; the former `chiqui.sion.net.ar` hostname is retired.
 | Hostname | `ml.sion.net.ar` |
 | Client label | `SION Academy` |
 | Containers | `chiqui_private_sion_academy` (static) + `chiqui_private_sion_academy_auth` (auth) |
-| Image | `sion/chiqui-web-private:sion-academy-52fea41`; auth `sion/chiqui-auth:ab65b760` |
+| Image | `sion/chiqui-web-private:sion-academy-52fea416`; auth `sion/chiqui-auth:04ee54a1` |
 | Access | Branded form login at `/login`; signed session cookie; user `sion` |
 
 See `README.md` for the full deployment record, verification and rollback.
