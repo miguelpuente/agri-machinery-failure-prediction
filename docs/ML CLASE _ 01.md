@@ -87,7 +87,7 @@ Aunque todo el curso está diseñado para que pueda completarse íntegramente de
 
 Para trabajar localmente, vas a necesitar:
 
-1. Instalar Python 3.10 o superior, disponible desde el sitio oficial https://www.python.org.
+1. Instalar Python 3.15.3 o superior, disponible desde el sitio oficial https://www.python.org.
 2. Instalar un entorno de desarrollo, como:
    - Visual Studio Code (recomendado por su ligereza y extensiones útiles) https://code.visualstudio.com/
    - Jupyter Notebook o JupyterLab (si se desea replicar la experiencia notebook de Colab) https://jupyter.org/

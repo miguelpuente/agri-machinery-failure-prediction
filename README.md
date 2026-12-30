@@ -58,7 +58,7 @@ de los valores por defecto.
 
 ## Inicio rápido
 
-Se requiere Python 3.11 o superior y uv; el entorno recomendado usa Python 3.12.
+Se requiere Python 3.15.3 o superior y uv; el entorno recomendado usa Python 3.15.3.
 
 ```bash
 uv sync

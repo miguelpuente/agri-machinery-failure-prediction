@@ -3,7 +3,7 @@ name = "agri-machinery-failure-prediction"
 version = "0.1.0"
 description = "Pre-delivery scaffold for machinery failure data preparation"
 readme = "README.md"
-requires-python = ">=3.11"
+requires-python = ">=3.15.3,<3.16"
 dependencies = [
     "polars",
     "scikit-learn",
