@@ -3,6 +3,7 @@ services:
     image: ${PRIVATE_IMAGE:-sion/chiqui-web-private:local}
     container_name: ${PRIVATE_CONTAINER:-chiqui_private}
     restart: unless-stopped
+    user: "101:101"
     read_only: true
     tmpfs:
       - /var/cache/nginx
@@ -10,13 +11,18 @@ services:
       - /tmp
     security_opt:
       - no-new-privileges:true
+    cap_drop:
+      - ALL
+    cap_add:
+      - NET_BIND_SERVICE
     depends_on:
       ml_auth:
         condition: service_healthy
     volumes:
       - /opt/sion_factory/storage/chiqui/docs:/usr/share/nginx/html/docs:ro
+      - /opt/sion_factory/infra/security/containers/chiqui-nginx-rootless.conf:/etc/nginx/nginx.conf:ro
     networks:
-      - sion_frontend
+      - sion_fe_chiqui
     healthcheck:
       test: ["CMD-SHELL", "wget -qO- http://127.0.0.1/healthz >/dev/null || exit 1"]
       interval: 30s
@@ -38,12 +44,14 @@ services:
       - /tmp
     security_opt:
       - no-new-privileges:true
+    cap_drop:
+      - ALL
     env_file:
       - ${PRIVATE_AUTH_ENV:?set PRIVATE_AUTH_ENV}
     volumes:
       - ${PRIVATE_HTPASSWD:?set PRIVATE_HTPASSWD}:/etc/auth/htpasswd:ro
     networks:
-      - sion_frontend
+      - sion_fe_chiqui
     healthcheck:
       test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:8787/healthz >/dev/null || exit 1"]
       interval: 30s
@@ -57,5 +65,5 @@ services:
         max-file: "3"
 
 networks:
-  sion_frontend:
+  sion_fe_chiqui:
     external: true
